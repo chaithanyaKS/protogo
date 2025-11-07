@@ -38,12 +38,14 @@ func handleTCPMessages(conn net.Conn) {
 		bytes_read, err := conn.Read(buffer)
 		if err != nil {
 			if err == io.EOF {
-				return
+				break
 			}
 			log.Fatal("Error in reading data", err)
 		}
-		fmt.Println("data received: ", string(buffer[:bytes_read]))
-		conn.Write(buffer[:bytes_read])
-	}
 
+		_, err = conn.Write(buffer[:bytes_read])
+		if err != nil {
+			log.Fatal("Error in writing data", err)
+		}
+	}
 }
