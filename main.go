@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"log"
 	"net"
 )
@@ -27,14 +28,19 @@ func main() {
 	}
 }
 func handleTCPMessages(conn net.Conn) {
+	fmt.Println("Connected to ", conn.RemoteAddr().String())
 	defer conn.Close()
+	defer fmt.Println("Closing connection", conn.RemoteAddr().String())
 
 	buffer := make([]byte, 1024)
 
 	for {
 		bytes_read, err := conn.Read(buffer)
 		if err != nil {
-			log.Fatal("Error in reading data")
+			if err == io.EOF {
+				return
+			}
+			log.Fatal("Error in reading data", err)
 		}
 		fmt.Println("data received: ", string(buffer[:bytes_read]))
 		conn.Write(buffer[:bytes_read])
